@@ -1,0 +1,47 @@
+# Core
+python-dotenv
+pydantic
+
+# LangChain & RAG
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+langchain-google-genai
+
+# PDF ingestion
+pypdf
+
+# Embeddings & Vector DB
+sentence-transformers
+chromadb
+
+# LLMs
+transformers
+torch
+
+# FastAPI backend
+fastapi
+uvicorn
+python-jose[cryptography]
+passlib[bcrypt]
+
+# Database
+sqlalchemy
+psycopg2-binary
+alembic
+
+# MLflow
+mlflow
+
+# Clustering & analytics
+scikit-learn
+numpy
+pandas
+
+# Tests & quality
+pytest
+httpx
+black
+ruff
