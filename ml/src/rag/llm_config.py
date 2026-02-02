@@ -22,10 +22,12 @@ def create_llm(provider: Literal["gemini", "huggingface"] = "gemini", temperatur
             raise ValueError("GOOGLE_API_KEY non trouvée dans les variables d'environnement")
         
         llm = ChatGoogleGenerativeAI(
-            model="gemini-1.5-flash",  
-            google_api_key=api_key,
-            temperature=temperature
-        )
+        model="models/gemini-2.5-flash",
+        google_api_key=api_key,
+        temperature=temperature
+     )
+
+
         print(f"✅ LLM Gemini chargé (temperature={temperature})")
         
     elif provider == "huggingface":
@@ -47,3 +49,17 @@ def create_llm(provider: Literal["gemini", "huggingface"] = "gemini", temperatur
         raise ValueError(f"Provider '{provider}' non supporté. Choisissez 'gemini' ou 'huggingface'")
     
     return llm
+
+# import os
+# from google import genai
+# from dotenv import load_dotenv 
+
+# load_dotenv()
+# client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
+
+# models = client.models.list()
+
+# for model in models:
+#     print("=" * 60)
+#     print("Name:", model.name)
+#     print("Supported methods:", model.supported_generation_methods)
