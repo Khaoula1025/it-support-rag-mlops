@@ -20,6 +20,7 @@ chromadb
 # LLMs
 transformers
 torch
+google-generativeai
 
 # FastAPI backend
 fastapi
