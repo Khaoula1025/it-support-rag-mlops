@@ -5,6 +5,9 @@ import sys
 import os
 from pathlib import Path
 import time
+from dotenv import load_dotenv 
+
+load_dotenv()
 
 sys.path.append(str(Path(__file__).parent.parent))
 
