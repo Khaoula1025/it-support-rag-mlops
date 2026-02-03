@@ -1,90 +1,143 @@
+import os
+from typing import Dict, Any, Optional
+from pathlib import Path
+from dotenv import load_dotenv
 import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent))
 
-from src.data.pdf_loader import pdf_loader
-from src.data.text_splitter import split_documents
+# Load environment variables
+load_dotenv()
+
+# Import your existing functions
 from src.embeddings.generator import create_embeddings
-from src.vectorstore.chroma_db import create_vectorstore, load_vectorstore, search_similar
+from src.vectorstore.chroma_db import load_vectorstore 
 from src.vectorstore.retriever import create_retriever
+from src.rag.chain import create_rag_chain, ask_question
+
+# Global variables to store initialized components
+_rag_chain_tuple = None
+_is_initialized = False
 
 
-def test_full_pipeline(pdf_path: str):
+def initialize_rag(
+    vectordb_path: str = None,
+    llm_provider: str = None,
+    temperature: float = 0.3,
+    retriever_k: int = 4,
+    use_reranking: bool = True
+):
     """
-    Tester le pipeline complet
+    Initialize the RAG system using your existing functions
+    Call this once when your app starts
+    
+    Args:
+        vectordb_path: Path to vectorstore (default: "./ml/vectordb")
+        llm_provider: "gemini" or "huggingface" (default: "gemini")
+        temperature: LLM temperature (default: 0.3)
+        retriever_k: Number of documents to retrieve (default: 4)
+        use_reranking: Enable document reranking (default: True)
     """
+    global _rag_chain_tuple, _is_initialized
     
-    print("="*60)
-    print("🧪 TEST DU PIPELINE COMPLET")
-    print("="*60)
+    # Get config from env or use defaults
+    vectordb_path = vectordb_path or os.getenv("VECTORDB_PATH", "./ml/vectordb")
+    llm_provider = llm_provider or os.getenv("LLM_PROVIDER", "gemini")
     
-    # 1. Charger le PDF
-    print("\n📄 Test 1 : Chargement du PDF")
-    documents = pdf_loader(pdf_path)
-    assert len(documents) > 0, "❌ Aucun document chargé"
-    print(f"   ✅ {len(documents)} pages chargées")
-    print(f"   Premier document : {documents[0].page_content[:100]}...")
+    # Validate API keys
+    if llm_provider == "gemini" and not os.getenv("GOOGLE_API_KEY"):
+        raise ValueError("GOOGLE_API_KEY not found in environment")
+    if llm_provider == "huggingface" and not os.getenv("HUGGINGFACEHUB_API_TOKEN"):
+        raise ValueError("HUGGINGFACEHUB_API_TOKEN not found in environment")
     
-    # 2. Découper en chunks
-    print("\n✂️ Test 2 : Découpage en chunks")
-    chunks = split_documents(documents, chunk_size=500, chunk_overlap=50)
-    assert len(chunks) > 0, "❌ Aucun chunk créé"
-    print(f"   ✅ {len(chunks)} chunks créés")
-    print(f"   Premier chunk : {chunks[0].page_content[:100]}...")
-    print(f"   Métadonnées : {chunks[0].metadata}")
+    # Check vectorstore exists
+    if not Path(vectordb_path).exists():
+        raise FileNotFoundError(f"Vectorstore not found at {vectordb_path}")
     
-    # 3. Créer le modèle d'embeddings
-    print("\n🧠 Test 3 : Modèle d'embeddings")
+    # Use your existing functions to initialize components
     embedding_model = create_embeddings()
-    test_embedding = embedding_model.embed_query("test")
-    print(f"   ✅ Modèle chargé")
-    print(f"   Dimension des embeddings : {len(test_embedding)}")
+    vectorstore = load_vectorstore(embedding_model, vectordb_path)
+    retriever = create_retriever(vectorstore, k=retriever_k)
+    _rag_chain_tuple = create_rag_chain(
+        retriever,
+        llm_provider=llm_provider,
+        temperature=temperature,
+        use_reranking=use_reranking
+    )
     
-    # 4. Créer la base vectorielle
-    print("\n💾 Test 4 : Création de ChromaDB")
-    vectorstore = create_vectorstore(chunks, embedding_model, persist_dir="./ml/vectordb_test")
-    print(f"   ✅ Base créée")
-    
-    # 5. Test de recherche simple
-    print("\n🔍 Test 5 : Recherche de similarité")
-    queries = [
-        "Comment réinitialiser un mot de passe ?",
-        "Problème de connexion réseau",
-        "Installation de logiciel"
-    ]
-    
-    for query in queries:
-        print(f"\n   Question : '{query}'")
-        results = search_similar(vectorstore, query, k=2)
-        print(f"   Résultats trouvés : {len(results)}")
-        
-        for i, doc in enumerate(results, 1):
-            print(f"\n      [{i}] {doc.page_content[:120]}...")
-            print(f"          Page : {doc.metadata.get('page', 'N/A')}")
-    
-    # 6. Test du retriever
-    print("\n🎯 Test 6 : Création du retriever")
-    retriever = create_retriever(vectorstore, k=3)
-    retrieved_docs = retriever.invoke("mot de passe oublié")
-    assert len(retrieved_docs) > 0, "❌ Retriever ne retourne aucun document"
-    print(f"   ✅ Retriever créé et testé")
-    print(f"   Documents récupérés : {len(retrieved_docs)}")
-    
-    # 7. Test de chargement de la base existante
-    print("\n📂 Test 7 : Rechargement de la base")
-    vectorstore_loaded = load_vectorstore(embedding_model, persist_dir="./ml/vectordb_test")
-    results_loaded = search_similar(vectorstore_loaded, "test", k=1)
-    assert len(results_loaded) > 0, "❌ Impossible de charger la base"
-    print(f"   ✅ Base rechargée avec succès")
-    
-    print("\n" + "="*60)
-    print("✅ TOUS LES TESTS PASSÉS")
-    print("="*60)
-    
-    return True
+    _is_initialized = True
 
 
-print("\n🚀 DÉMARRAGE DES TESTS DU PIPELINE COMPLET\n ")
-test_full_pipeline(pdf_path="./ml/data/raw/it-support.pdf")    
-print("\n🚀 TESTS TERMINÉS\n ")
+def query(
+    question: str,
+    include_sources: bool = True,
+    max_sources: int = 4,
+    verbose: bool = False
+) -> Dict[str, Any]:
+    """
+    Query the RAG system
+    
+    Args:
+        question: The question to ask
+        include_sources: Include source documents in response
+        max_sources: Maximum number of sources to return
+        verbose: Enable verbose output
+    
+    Returns:
+        {
+            "answer": "The generated answer",
+            "sources": [...],  # if include_sources=True
+            "metadata": {...}
+        }
+    
+    Example:
+        response = query("How to troubleshoot network problems?")
+        print(response["answer"])
+    """
+    if not _is_initialized:
+        raise RuntimeError("RAG not initialized. Call initialize_rag() first.")
+    
+    import time
+    start_time = time.time()
+    
+    # Use your existing ask_question function
+    result = ask_question(_rag_chain_tuple, question, verbose=verbose)
+    
+    # Calculate response time
+    response_time_ms = (time.time() - start_time) * 1000
+    
+    # Prepare response
+    response = {
+        "answer": result["result"],
+        "metadata": {
+            "response_time_ms": round(response_time_ms, 2),
+            "num_sources": len(result.get("source_documents", []))
+        }
+    }
+    
+    # Add sources if requested
+    if include_sources and result.get("source_documents"):
+        response["sources"] = [
+            {
+                "page": doc.metadata.get('page', 'N/A'),
+                "content_type": doc.metadata.get('content_type', 'general'),
+                "content_preview": doc.page_content[:200] + ("..." if len(doc.page_content) > 200 else "")
+            }
+            for doc in result["source_documents"][:max_sources]
+        ]
+    
+    return response
+
+
+def ask(question: str) -> str:
+    """
+    Simple one-liner to get just the answer
+    
+    Example:
+        answer = ask("How to troubleshoot network problems?")
+        print(answer)
+    """
+    response = query(question, include_sources=False)
+    return response["answer"]
+

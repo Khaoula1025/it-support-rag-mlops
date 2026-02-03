@@ -3,7 +3,7 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import RunnablePassthrough, RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
 
-# CORRECTION: Importations depuis langchain.retrievers.contextual_compression
+
 try:
     from langchain.retrievers.contextual_compression import ContextualCompressionRetriever
     from langchain.retrievers.document_compressors import LLMChainExtractor
