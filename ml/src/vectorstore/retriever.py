@@ -10,7 +10,13 @@ def create_retriever(vectorstore, k: int = 4, search_type: str = "similarity"):
     Returns:
         Retriever configuré
     """
-    return vectorstore.as_retriever(
-        search_type=search_type,
-        search_kwargs={"k": k}
-    )
+    # Dans votre code qui crée le retriever
+    retriever = vectorstore.as_retriever(
+        search_type="mmr", 
+        search_kwargs={
+            "k": 6,         
+            "fetch_k": 20,   
+            "lambda_mult": 0.7  
+        }
+)
+    return retriever
