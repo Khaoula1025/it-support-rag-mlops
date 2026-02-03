@@ -15,5 +15,3 @@ def pdf_loader(pdf_path):
     docs[0]
     return docs 
 
-# documents = pdf_loader(file_path)   
-# print(len(documents))
