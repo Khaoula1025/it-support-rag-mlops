@@ -5,12 +5,6 @@ from typing import List
 def split_documents(documents, chunk_size=1200, chunk_overlap=300):
     """
     Split documents into smaller chunks while keeping metadata.
-    
-    AMÉLIORATIONS:
-    - Chunk size augmenté à 1200 (au lieu de 500) pour plus de contexte
-    - Overlap augmenté à 300 (au lieu de 50) pour meilleure continuité
-    - Séparateurs personnalisés pour respecter la structure du document
-
     Args:
         documents (List[Document]): Input documents (page-level)
         chunk_size (int): Max characters per chunk (recommandé: 1000-1500)
@@ -158,7 +152,7 @@ def validate_chunks(chunks: List[Document], min_size: int = 100) -> List[Documen
             
         valid_chunks.append(chunk)
     
-    print(f"   ✅ Chunks validés: {len(valid_chunks)}/{len(chunks)}")
+    print(f"Chunks validés: {len(valid_chunks)}/{len(chunks)}")
     return valid_chunks
 
 

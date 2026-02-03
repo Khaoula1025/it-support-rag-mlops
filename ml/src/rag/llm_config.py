@@ -26,9 +26,6 @@ def create_llm(provider: Literal["gemini", "huggingface"] = "gemini", temperatur
         google_api_key=api_key,
         temperature=temperature
      )
-
-
-        print(f"✅ LLM Gemini chargé (temperature={temperature})")
         
     elif provider == "huggingface":
         from langchain_huggingface import HuggingFaceEndpoint
@@ -43,23 +40,10 @@ def create_llm(provider: Literal["gemini", "huggingface"] = "gemini", temperatur
             temperature=temperature,
             max_new_tokens=512
         )
-        print(f"✅ LLM HuggingFace chargé (temperature={temperature})")
+        print(f"LLM HuggingFace chargé (temperature={temperature})")
     
     else:
         raise ValueError(f"Provider '{provider}' non supporté. Choisissez 'gemini' ou 'huggingface'")
     
     return llm
 
-# import os
-# from google import genai
-# from dotenv import load_dotenv 
-
-# load_dotenv()
-# client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
-
-# models = client.models.list()
-
-# for model in models:
-#     print("=" * 60)
-#     print("Name:", model.name)
-#     print("Supported methods:", model.supported_generation_methods)
