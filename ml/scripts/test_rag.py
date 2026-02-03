@@ -41,11 +41,11 @@ def test_rag_pipeline(persist_dir: str = "./ml/vectordb", llm_provider: str = "g
     
     # 4. Questions de test IT
     test_questions = [
-        "Comment réinitialiser un mot de passe utilisateur ?",
-        "Quelles sont les étapes pour résoudre un problème réseau ?",
-        "Comment installer un nouveau logiciel ?",
-        "Que faire en cas de problème d'imprimante ?",
-        "Quelle est la capitale de la France ?"  # Question hors contexte
+    "How to troubleshoot network problems?",
+    "Quelle est la capitale de la France ?",  # Question hors contexte
+    "What is the Event Viewer used for?",
+    "How to provide remote support?",
+    "What are the steps to fix a printer issue?"
     ]
     
     print("\n" + "="*60)
