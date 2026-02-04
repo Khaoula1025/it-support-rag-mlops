@@ -1,34 +1,29 @@
 # Core
-python-dotenv
-pydantic
+python-dotenv==1.0.0
+pydantic[email]
 
 # Embeddings & Vector Store
-sentence-transformers==2.3.1
+#sentence-transformers==2.3.1
 chromadb
 langchain==0.3.0
 langchain-community==0.3.0
 langchain-core==0.3.0
 langchain-huggingface
-langchain-google-genai
+langchain-google-genai==2.0.0
 
 # LLMs
-langchain-google-genai==2.0.0
-google-generativeai==0.8.0
+#google-generativeai==0.8.0
+# transformers
+# torch
 
-# Utilities
-python-dotenv==1.0.0
 # PDF ingestion
 pypdf
 
-# LLMs
-transformers
-torch
-google-generativeai
-
 # FastAPI backend
 fastapi
+fastapi[standard]
 uvicorn
-pydantic[email]
+
 # Authentication
 python-jose
 passlib[bcrypt]==1.7.4 
@@ -44,10 +39,9 @@ mlflow
 
 # Clustering & analytics
 scikit-learn
-numpy
+
 pandas
 
 # Tests & quality
 pytest
 httpx
-

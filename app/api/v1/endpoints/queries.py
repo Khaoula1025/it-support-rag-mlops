@@ -35,6 +35,7 @@ async def ask_question(
     # Get RAG response
     rag_response = rag_query(query_data.question)
     
+    answer_text = rag_response["answer"]
     # Calculate latency in milliseconds
     latency_ms = int((datetime.now() - start_time).total_seconds() * 1000)
     
@@ -42,7 +43,7 @@ async def ask_question(
     db_query = Query(
         user_id=current_user.id,
         question=query_data.question,
-        answer=rag_response.answer,
+        answer=answer_text,
         latency_ms=latency_ms,
         cluster=None  # Set this if you have clustering logic
     )
@@ -52,6 +53,6 @@ async def ask_question(
     db.refresh(db_query)
     
     return QueryResponse(
-        answer=rag_response.answer,
+        answer=answer_text,
         latency_ms=latency_ms
     )
