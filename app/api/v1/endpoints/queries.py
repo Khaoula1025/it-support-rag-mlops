@@ -1,30 +1,57 @@
-#POST /query → poser une question au RAG
-from fastapi import APIRouter, Depends, HTTPException, Response, status
-from app.schemas.auth import UserCreate,UserLogin
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from datetime import datetime
+
+from app.schemas.queries import QueryCreate, QueryResponse
+from app.models.query import Query
 from app.models.user import User
 from app.db.session import get_db
-from sqlalchemy.orm import Session
-from app.api.deps import signJwt, get_current_user
-from app.core.security import hash_password, verify_password
-from sqlalchemy import or_
+from app.api.deps import get_current_user
+from ml.scripts.rag_engine import query as rag_query
 
 queryRouter = APIRouter()
 
-@queryRouter.post("/query")
-async def ask_question(question: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+
+@queryRouter.post("/query", response_model=QueryResponse, status_code=status.HTTP_200_OK)
+async def ask_question(
+    query_data: QueryCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     """
-    Endpoint pour poser une question au RAG
+    Post a question to the RAG system and save it to history.
     
     Args:
-        question: La question posée par l'utilisateur
-        db: Session de la base de données
-        current_user: L'utilisateur actuellement authentifié
+        query_data: Question from the user
+        db: Database session
+        current_user: Authenticated user
+        
+    Returns:
+        QueryResponse with answer and latency
     """
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
+    # Measure latency
+    start_time = datetime.now()
     
-    # Pour l'instant, nous retournons une réponse factice
-    response = f"Réponse factice pour la question: {question}"
+    # Get RAG response
+    rag_response = rag_query(query_data.question)
     
-    return {"question": question, "answer": response}
+    # Calculate latency in milliseconds
+    latency_ms = int((datetime.now() - start_time).total_seconds() * 1000)
+    
+    # Save to database
+    db_query = Query(
+        user_id=current_user.id,
+        question=query_data.question,
+        answer=rag_response.answer,
+        latency_ms=latency_ms,
+        cluster=None  # Set this if you have clustering logic
+    )
+    
+    db.add(db_query)
+    db.commit()
+    db.refresh(db_query)
+    
+    return QueryResponse(
+        answer=rag_response.answer,
+        latency_ms=latency_ms
+    )
