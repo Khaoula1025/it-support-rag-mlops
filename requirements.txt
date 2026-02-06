@@ -2,19 +2,26 @@
 python-dotenv==1.0.0
 pydantic[email]
 
-# Embeddings & Vector Store
-#sentence-transformers==2.3.1
-chromadb
-langchain==0.3.0
-langchain-community==0.3.0
-langchain-core==0.3.0
-langchain-huggingface
-langchain-google-genai==2.0.0
+#Core ML/Data Science
+pandas
+numpy
+scikit-learn
 
-# LLMs
-#google-generativeai==0.8.0
-# transformers
-# torch
+chromadb
+# LangChain 
+langchain==0.3.27
+langchain-core==0.3.72
+langchain-community==0.3.27
+langchain-huggingface==0.3.1
+
+
+
+#Embeddings & NLP
+torch>=2.1.2
+sentence-transformers>=3.0.0
+transformers>=4.40.0,<5.0.0
+torchvision>=0.16.2
+
 
 # PDF ingestion
 pypdf
@@ -34,13 +41,12 @@ sqlalchemy
 psycopg2-binary
 alembic
 
+#Visualization
+matplotlib==3.8.2
+seaborn==0.13.0
+plotly==5.18.0
 # MLflow
 mlflow
-
-# Clustering & analytics
-scikit-learn
-
-pandas
 
 # Tests & quality
 pytest

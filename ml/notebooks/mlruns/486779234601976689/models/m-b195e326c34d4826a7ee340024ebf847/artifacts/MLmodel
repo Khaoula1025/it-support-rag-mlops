@@ -1,0 +1,23 @@
+artifact_path: file:///c:/Users/user/it-support-rag-assistant/ml/notebooks/mlruns/486779234601976689/models/m-b195e326c34d4826a7ee340024ebf847/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.11.9
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.8.0
+    skops_trusted_types: null
+mlflow_version: 3.9.0
+model_id: m-b195e326c34d4826a7ee340024ebf847
+model_size_bytes: 4036
+model_uuid: m-b195e326c34d4826a7ee340024ebf847
+prompts: null
+run_id: ea9253be7a1b4530bb27ffe047e2c39b
+utc_time_created: '2026-02-06 11:27:05.931748'
