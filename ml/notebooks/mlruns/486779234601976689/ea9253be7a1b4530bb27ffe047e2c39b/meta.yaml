@@ -1,0 +1,14 @@
+artifact_uri: file:///c:/Users/user/it-support-rag-assistant/ml/notebooks/mlruns/486779234601976689/ea9253be7a1b4530bb27ffe047e2c39b/artifacts
+end_time: 1770377242392
+entry_point_name: ''
+experiment_id: '486779234601976689'
+lifecycle_stage: active
+run_id: ea9253be7a1b4530bb27ffe047e2c39b
+run_name: bald-wren-932
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1770377195564
+status: 3
+tags: []
+user_id: user
